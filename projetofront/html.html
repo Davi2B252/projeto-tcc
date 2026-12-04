@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Achados e Perdidos</title>
+
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Conexão com JavaScript -->
+    <script src="assets/js/script.js" defer></script>
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <section class="login-card">
+
+            <div class="logo">
+                <div class="logo-icon">🔎</div>
+
+                <h1>Achados e Perdidos</h1>
+
+                <p>Sistema de localização de objetos escolares</p>
+            </div>
+
+            <div class="login-header">
+                <h2>Bem-vindo!</h2>
+                <p>Entre com sua conta para continuar.</p>
+            </div>
+
+            <form id="loginForm" novalidate>
+
+                <div class="input-group">
+
+                    <label for="email">E-mail</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Digite seu e-mail"
+                    >
+
+                </div>
+
+                <div class="input-group">
+
+                    <label for="senha">Senha</label>
+
+                    <div class="password-container">
+
+                        <input
+                            type="password"
+                            id="senha"
+                            name="senha"
+                            placeholder="Digite sua senha"
+                        >
+
+                        <button
+                            type="button"
+                            id="toggleSenha"
+                            class="btn-password"
+                        >
+                            Mostrar
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <p id="mensagem" class="mensagem" aria-live="polite"></p>
+
+                <button type="submit" class="btn-login">
+                    Entrar
+                </button>
+
+            </form>
+
+            <div class="register-link">
+
+                <p>Ainda não possui uma conta?</p>
+
+                <a href="cadastro.html">
+                    Criar minha conta
+                </a>
+
+            </div>
+
+            <footer class="footer">
+
+                <p>Achados e Perdidos © 2026</p>
+
+                <p>Projeto Técnico em Desenvolvimento de Sistemas</p>
+
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

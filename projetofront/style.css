@@ -1,5 +1,7 @@
 
-/* Configurações gerais */
+/* ==============================
+   CONFIGURAÇÕES GERAIS
+============================== */
 
 * {
     margin: 0;
@@ -8,33 +10,51 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
-    background-color: #f1f5f9;
+    font-family: Arial, Helvetica, sans-serif;
+    background: linear-gradient(135deg, #e0ecff, #f8fafc);
     color: #1e293b;
+    min-height: 100vh;
 }
 
-/* Área principal */
+
+/* ==============================
+   CONTAINER PRINCIPAL
+============================== */
 
 .login-container {
     min-height: 100vh;
+
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 20px;
+
+    padding: 25px;
 }
 
-/* Cartão de login */
+
+/* ==============================
+   CARTÃO DE LOGIN
+============================== */
 
 .login-card {
-    background-color: white;
+    background-color: #ffffff;
+
     width: 100%;
-    max-width: 420px;
+    max-width: 430px;
+
     padding: 40px;
-    border-radius: 14px;
-    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+
+    border-radius: 16px;
+
+    box-shadow: 0 10px 35px rgba(30, 64, 175, 0.10);
+
+    animation: aparecer 0.6s ease;
 }
 
-/* Logo */
+
+/* ==============================
+   LOGO
+============================== */
 
 .logo {
     text-align: center;
@@ -42,100 +62,261 @@ body {
 }
 
 .logo-icon {
-    font-size: 42px;
+    font-size: 48px;
+    margin-bottom: 12px;
 }
 
 .logo h1 {
-    font-size: 24px;
-    margin: 12px 0 8px;
+    font-size: 25px;
     color: #2563eb;
+    margin-bottom: 10px;
 }
 
 .logo p {
+    font-size: 13px;
     color: #64748b;
-    font-size: 14px;
 }
 
-/* Cabeçalho */
+
+/* ==============================
+   CABEÇALHO
+============================== */
 
 .login-header {
     margin-bottom: 25px;
 }
 
 .login-header h2 {
-    font-size: 23px;
+    font-size: 24px;
     margin-bottom: 8px;
 }
 
 .login-header p {
-    color: #64748b;
     font-size: 14px;
+    color: #64748b;
 }
 
-/* Campos */
+
+/* ==============================
+   CAMPOS DO FORMULÁRIO
+============================== */
 
 .input-group {
-    margin-bottom: 20px;
+    margin-bottom: 22px;
 }
 
 .input-group label {
     display: block;
-    font-weight: bold;
+
     font-size: 14px;
-    margin-bottom: 8px;
+    font-weight: bold;
+
+    margin-bottom: 9px;
 }
 
 .input-group input {
     width: 100%;
-    padding: 13px;
+
+    padding: 14px;
+
     border: 1px solid #cbd5e1;
-    border-radius: 7px;
+    border-radius: 8px;
+
     outline: none;
+
     font-size: 14px;
+
+    transition: 0.3s;
 }
 
 .input-group input:focus {
     border-color: #2563eb;
+
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-/* Botão */
+.input-group input::placeholder {
+    color: #94a3b8;
+}
+
+
+/* ==============================
+   BOTÃO DE LOGIN
+============================== */
 
 .btn-login {
     width: 100%;
-    padding: 14px;
+
+    padding: 15px;
+
     background-color: #2563eb;
-    color: white;
+    color: #ffffff;
+
     border: none;
-    border-radius: 7px;
+    border-radius: 8px;
+
     font-size: 16px;
     font-weight: bold;
+
     cursor: pointer;
+
     transition: 0.3s;
 }
 
 .btn-login:hover {
     background-color: #1d4ed8;
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 5px 15px rgba(37, 99, 235, 0.20);
 }
 
-/* Cadastro */
+.btn-login:active {
+    transform: scale(0.98);
+}
+
+
+/* ==============================
+   LINK DE CADASTRO
+============================== */
 
 .register-link {
     text-align: center;
-    margin-top: 25px;
-    font-size: 14px;
+    margin-top: 27px;
 }
 
 .register-link p {
+    font-size: 13px;
     color: #64748b;
+
     margin-bottom: 8px;
 }
 
 .register-link a {
     color: #2563eb;
-    text-decoration: none;
+
+    font-size: 14px;
     font-weight: bold;
+
+    text-decoration: none;
 }
 
 .register-link a:hover {
     text-decoration: underline;
+}
+
+
+/* ==============================
+   RODAPÉ
+============================== */
+
+.footer {
+    border-top: 1px solid #e2e8f0;
+
+    margin-top: 30px;
+    padding-top: 20px;
+
+    text-align: center;
+}
+
+.footer p {
+    font-size: 11px;
+    color: #94a3b8;
+
+    margin-bottom: 6px;
+}
+
+
+/* ==============================
+   ANIMAÇÃO
+============================== */
+
+@keyframes aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ==============================
+   RESPONSIVIDADE
+============================== */
+
+@media (max-width: 480px) {
+
+    .login-card {
+        padding: 28px 22px;
+    }
+
+    .logo h1 {
+        font-size: 22px;
+    }
+
+    .login-header h2 {
+        font-size: 21px;
+    }
+
+}
+
+
+/* ==================================
+   CAMPO DE SENHA
+================================== */
+
+.password-container {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.password-container input {
+    width: 100%;
+    padding-right: 85px;
+}
+
+.btn-password {
+    position: absolute;
+    right: 10px;
+
+    background: none;
+    border: none;
+
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.btn-password:hover {
+    color: #1d4ed8;
+}
+
+
+/* ==================================
+   MENSAGENS DO SISTEMA
+================================== */
+
+.mensagem {
+    font-size: 13px;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.mensagem:empty {
+    display: none;
+}
+
+.mensagem.erro {
+    color: #dc2626;
+}
+
+.mensagem.sucesso {
+    color: #16a34a;
 }
