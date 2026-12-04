@@ -320,3 +320,37 @@ body {
 .mensagem.sucesso {
     color: #16a34a;
 }
+
+
+/* ==================================
+   PÁGINA DE CADASTRO
+================================== */
+
+.cadastro-card {
+    max-width: 460px;
+}
+
+/* Informações da senha */
+
+.password-info {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+/* Espaçamento dos campos */
+
+.cadastro-card .input-group {
+    margin-bottom: 18px;
+}
+
+/* Ajustes para celulares */
+
+@media (max-width: 480px) {
+
+    .cadastro-card {
+        padding: 28px 22px;
+    }
+
+}

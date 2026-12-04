@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Cadastro | Achados e Perdidos</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="cadastro.js" defer></script>
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <section class="login-card cadastro-card">
+
+            <!-- Logo -->
+            <div class="logo">
+
+                <div class="logo-icon">🔎</div>
+
+                <h1>Achados e Perdidos</h1>
+
+                <p>Crie sua conta para acessar o sistema.</p>
+
+            </div>
+
+            <!-- Cabeçalho -->
+            <div class="login-header">
+
+                <h2>Criar conta</h2>
+
+                <p>Preencha os campos abaixo.</p>
+
+            </div>
+
+            <!-- Formulário -->
+            <form id="cadastroForm" novalidate>
+
+                <div class="input-group">
+
+                    <label for="nome">Nome completo</label>
+
+                    <input
+                        type="text"
+                        id="nome"
+                        name="nome"
+                        placeholder="Digite seu nome completo"
+                    >
+
+                </div>
+
+                <div class="input-group">
+
+                    <label for="email">E-mail institucional</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Digite seu e-mail"
+                    >
+
+                </div>
+
+                <div class="input-group">
+
+                    <label for="senha">Senha</label>
+
+                    <div class="password-container">
+
+                        <input
+                            type="password"
+                            id="senha"
+                            name="senha"
+                            placeholder="Crie uma senha"
+                        >
+
+                        <button
+                            type="button"
+                            class="btn-password"
+                            data-target="senha"
+                        >
+                            Mostrar
+                        </button>
+
+                    </div>
+
+                    <small class="password-info">
+                        Mínimo de 8 caracteres.
+                    </small>
+
+                </div>
+
+                <div class="input-group">
+
+                    <label for="confirmarSenha">
+                        Confirmar senha
+                    </label>
+
+                    <div class="password-container">
+
+                        <input
+                            type="password"
+                            id="confirmarSenha"
+                            name="confirmarSenha"
+                            placeholder="Digite sua senha novamente"
+                        >
+
+                        <button
+                            type="button"
+                            class="btn-password"
+                            data-target="confirmarSenha"
+                        >
+                            Mostrar
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <p
+                    id="mensagemCadastro"
+                    class="mensagem"
+                    aria-live="polite"
+                ></p>
+
+                <button type="submit" class="btn-login">
+                    Criar minha conta
+                </button>
+
+            </form>
+
+            <!-- Link para login -->
+            <div class="register-link">
+
+                <p>Já possui uma conta?</p>
+
+                <a href="index.html">
+                    Fazer login
+                </a>
+
+            </div>
+
+            <footer class="footer">
+
+                <p>Achados e Perdidos © 2026</p>
+
+                <p>Projeto Técnico em Desenvolvimento de Sistemas</p>
+
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
