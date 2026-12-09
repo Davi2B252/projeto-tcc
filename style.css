@@ -424,3 +424,95 @@ body {
     transform: translateY(0);
   }
 }
+
+.admin-panel {
+  background-color: #ffffff;
+  border: 2px solid #bfdbfe;
+  border-radius: 14px;
+  padding: 22px;
+  margin-bottom: 26px;
+  box-shadow: 0 8px 25px rgba(30, 64, 175, 0.08);
+}
+
+.admin-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.admin-panel-header h2 {
+  font-size: 18px;
+  color: #1e3a8a;
+}
+
+.badge-count {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.solicitacoes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.solicitacao-card {
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.solicitacao-card h4 {
+  font-size: 15px;
+  color: #2563eb;
+}
+
+.solicitacao-card p {
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.4;
+}
+
+.solicitacao-justificativa {
+  background-color: #ffffff;
+  border-left: 3px solid #2563eb;
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-style: italic;
+}
+
+.solicitacao-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.btn-success {
+  flex: 1;
+  padding: 9px 12px;
+  background-color: #16a34a;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btn-success:hover {
+  background-color: #15803d;
+}

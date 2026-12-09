@@ -13,6 +13,9 @@ const campoBusca = document.getElementById("campoBusca");
 const filtroCategoria = document.getElementById("filtroCategoria");
 const mensagemGeral = document.getElementById("mensagemGeral");
 const bannerAdmin = document.getElementById("bannerAdmin");
+const painelSolicitacoes = document.getElementById("painelSolicitacoes");
+const listaSolicitacoes = document.getElementById("listaSolicitacoes");
+const contadorSolicitacoes = document.getElementById("contadorSolicitacoes");
 
 function exibirMensagem(texto, tipo) {
   mensagemGeral.textContent = texto;
@@ -73,6 +76,53 @@ async function carregarObjetos() {
 
   todosObjetos = data || [];
   renderizarObjetos();
+  if (modoAdminAtivo) {
+    carregarSolicitacoes();
+  }
+}
+
+async function carregarSolicitacoes() {
+  const { data, error } = await supabaseClient
+    .from("solicitacoes")
+    .select("*")
+    .order("criado_em", { ascending: false });
+
+  if (error) {
+    listaSolicitacoes.innerHTML = `<p class="loading-text">Erro ao carregar solicitações: ${error.message}</p>`;
+    return;
+  }
+
+  const pedidos = data || [];
+  contadorSolicitacoes.textContent = `${pedidos.length} pendente(s)`;
+
+  if (pedidos.length === 0) {
+    listaSolicitacoes.innerHTML = `<p class="loading-text">Nenhuma solicitação de retirada no momento.</p>`;
+    return;
+  }
+
+  listaSolicitacoes.innerHTML = pedidos
+    .map((pedido) => {
+      const objetoRelacionado = todosObjetos.find((obj) => obj.id === pedido.objeto_id);
+      const nomeObjeto = objetoRelacionado ? objetoRelacionado.nome : `Item #${pedido.objeto_id}`;
+
+      return `
+        <div class="solicitacao-card">
+          <h4>📦 Objeto: ${nomeObjeto}</h4>
+          <p><strong>Aluno(a):</strong> ${pedido.nome_solicitante}</p>
+          <p><strong>Turma / Contato:</strong> ${pedido.contato}</p>
+          <p class="solicitacao-justificativa">"${pedido.justificativa}"</p>
+          <div class="solicitacao-actions">
+            <button type="button" class="btn-success" onclick="concluirEntrega(${pedido.id}, ${pedido.objeto_id})">
+              ✓ Entregue ao dono
+            </button>
+            <button type="button" class="btn-danger" onclick="recusarSolicitacao(${pedido.id})">
+              Recusar
+            </button>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
 }
 
 function formatarData(dataISO) {
@@ -211,6 +261,9 @@ document.getElementById("formReivindicar").addEventListener("submit", async (e) 
   e.target.reset();
   fecharModal("modalReivindicar");
   exibirMensagem("Solicitação enviada! Procure a secretaria/coordenação para retirar.", "sucesso");
+  if (modoAdminAtivo) {
+    carregarSolicitacoes();
+  }
 });
 
 document.getElementById("btnModoAdmin").addEventListener("click", () => {
@@ -228,9 +281,11 @@ document.getElementById("formLoginAdmin").addEventListener("submit", (e) => {
   if (senhaDigitada === SENHA_ADMIN) {
     modoAdminAtivo = true;
     bannerAdmin.classList.remove("hidden");
+    painelSolicitacoes.classList.remove("hidden");
     e.target.reset();
     fecharModal("modalAdmin");
     renderizarObjetos();
+    carregarSolicitacoes();
     exibirMensagem("Modo Administrador ativado!", "sucesso");
   } else {
     alert("Senha incorreta!");
@@ -240,13 +295,46 @@ document.getElementById("formLoginAdmin").addEventListener("submit", (e) => {
 document.getElementById("btnSairAdmin").addEventListener("click", () => {
   modoAdminAtivo = false;
   bannerAdmin.classList.add("hidden");
+  painelSolicitacoes.classList.add("hidden");
   renderizarObjetos();
 });
+
+window.concluirEntrega = async function (solicitacaoId, objetoId) {
+  if (!modoAdminAtivo) return;
+  if (!confirm("Confirmar que o objeto foi devolvido ao dono? Isso removerá o item da vitrine.")) return;
+
+  await supabaseClient.from("solicitacoes").delete().eq("objeto_id", objetoId);
+  const { error } = await supabaseClient.from("objetos").delete().eq("id", objetoId);
+
+  if (error) {
+    exibirMensagem(`Erro ao concluir entrega: ${error.message}`, "erro");
+    return;
+  }
+
+  exibirMensagem("Devolução concluída e objeto baixado do sistema!", "sucesso");
+  carregarObjetos();
+};
+
+window.recusarSolicitacao = async function (solicitacaoId) {
+  if (!modoAdminAtivo) return;
+  if (!confirm("Deseja recusar e apagar esta solicitação?")) return;
+
+  const { error } = await supabaseClient.from("solicitacoes").delete().eq("id", solicitacaoId);
+
+  if (error) {
+    exibirMensagem(`Erro ao recusar solicitação: ${error.message}`, "erro");
+    return;
+  }
+
+  exibirMensagem("Solicitação removida.", "sucesso");
+  carregarSolicitacoes();
+};
 
 window.removerObjeto = async function (id) {
   if (!modoAdminAtivo) return;
   if (!confirm("Tem certeza que deseja excluir este item definitivamente?")) return;
 
+  await supabaseClient.from("solicitacoes").delete().eq("objeto_id", id);
   const { error } = await supabaseClient.from("objetos").delete().eq("id", id);
 
   if (error) {

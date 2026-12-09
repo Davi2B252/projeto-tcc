@@ -57,9 +57,19 @@
     </section>
 
     <div id="bannerAdmin" class="admin-banner hidden">
-      <span>🔓 <strong>Modo Administrador ativo:</strong> você pode excluir itens da lista.</span>
+      <span>🔓 <strong>Modo Administrador ativo:</strong> você pode gerenciar solicitações e excluir itens.</span>
       <button type="button" id="btnSairAdmin" class="btn-small">Sair do modo admin</button>
     </div>
+
+    <section id="painelSolicitacoes" class="admin-panel hidden">
+      <div class="admin-panel-header">
+        <h2>📋 Solicitações de Recuperação Pendentes</h2>
+        <span id="contadorSolicitacoes" class="badge-count">0 pendentes</span>
+      </div>
+      <div id="listaSolicitacoes" class="solicitacoes-grid">
+        <p class="loading-text">Carregando solicitações...</p>
+      </div>
+    </section>
 
     <p id="mensagemGeral" class="mensagem" aria-live="polite"></p>
 
@@ -116,7 +126,7 @@
         </div>
 
         <div class="input-group">
-          <label for="fotoObjeto">Link da foto (opcional)</label>
+          <label for="fotoObjeto">Foto do objeto (opcional)</label>
           <input type="file" id="fotoObjeto" accept="image/*">
         </div>
 
@@ -163,14 +173,14 @@
         <h2>Acesso Administrador</h2>
         <button type="button" class="btn-close" data-close="modalAdmin">&times;</button>
       </div>
-      <p class="modal-subtitle">Digite a senha da administração para habilitar a exclusão de itens.</p>
+      <p class="modal-subtitle">Digite a senha da secretaria para gerenciar solicitações e itens.</p>
 
       <form id="formLoginAdmin">
         <div class="input-group">
           <label for="senhaAdmin">Senha</label>
           <input type="password" id="senhaAdmin" placeholder="Digite a senha de admin" required>
         </div>
-        <button type="submit" class="btn-primary btn-full">Desbloquear Remoção</button>
+        <button type="submit" class="btn-primary btn-full">Desbloquear Painel</button>
       </form>
     </div>
   </div>
