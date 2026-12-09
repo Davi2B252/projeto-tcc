@@ -1,128 +1,226 @@
+const SUPABASE_URL = "https://ipvmejqkddlhoidhkixs.supabase.co";
+const SUPABASE_KEY = "sb_publishable_X7Xxf5Fk70Zsz-JCtntKKg_dMJ0YaS-";
 
-// ==================================
-// ELEMENTOS DO HTML
-// ==================================
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const formulario = document.getElementById("loginForm");
+const SENHA_ADMIN = "escola2026";
 
-const email = document.getElementById("email");
+let todosObjetos = [];
+let modoAdminAtivo = false;
 
-const senha = document.getElementById("senha");
-
-const botaoEntrar = document.querySelector(".btn-login");
-
-const botaoSenha = document.getElementById("toggleSenha");
-
-const mensagem = document.getElementById("mensagem");
-
-
-// ==================================
-// MOSTRAR E OCULTAR SENHA
-// ==================================
-
-botaoSenha.addEventListener("click", function () {
-
-    if (senha.type === "password") {
-
-        senha.type = "text";
-
-        botaoSenha.textContent = "Ocultar";
-
-    } else {
-
-        senha.type = "password";
-
-        botaoSenha.textContent = "Mostrar";
-
-    }
-
-});
-
-
-// ==================================
-// EXIBIR MENSAGENS
-// ==================================
+const listaObjetos = document.getElementById("listaObjetos");
+const campoBusca = document.getElementById("campoBusca");
+const filtroCategoria = document.getElementById("filtroCategoria");
+const mensagemGeral = document.getElementById("mensagemGeral");
+const bannerAdmin = document.getElementById("bannerAdmin");
 
 function exibirMensagem(texto, tipo) {
-
-    mensagem.textContent = texto;
-
-    mensagem.className = "mensagem " + tipo;
-
+  mensagemGeral.textContent = texto;
+  mensagemGeral.className = `mensagem ${tipo}`;
+  setTimeout(() => {
+    mensagemGeral.textContent = "";
+    mensagemGeral.className = "mensagem";
+  }, 5000);
 }
 
-
-// ==================================
-// VALIDAR E-MAIL
-// ==================================
-
-function validarEmail(valor) {
-
-    const formatoEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    return formatoEmail.test(valor);
-
+function abrirModal(id) {
+  document.getElementById(id).classList.remove("hidden");
 }
 
+function fecharModal(id) {
+  document.getElementById(id).classList.add("hidden");
+}
 
-// ==================================
-// BOTÃO ENTRAR
-// ==================================
-
-formulario.addEventListener("submit", function (event) {
-
-    // Impede o envio enquanto não existe autenticação PHP
-    event.preventDefault();
-
-    const emailDigitado = email.value.trim();
-
-    const senhaDigitada = senha.value;
-
-    // Verificar campos vazios
-    if (emailDigitado === "" || senhaDigitada === "") {
-
-        exibirMensagem(
-            "Preencha todos os campos!",
-            "erro"
-        );
-
-        return;
-
-    }
-
-    // Verificar formato do e-mail
-    if (!validarEmail(emailDigitado)) {
-
-        exibirMensagem(
-            "Digite um e-mail válido!",
-            "erro"
-        );
-
-        return;
-
-    }
-
-    // Simulação de envio
-    exibirMensagem(
-        "Dados validados! A autenticação será implementada com PHP.",
-        "sucesso"
-    );
-
+document.querySelectorAll(".btn-close").forEach((btn) => {
+  btn.addEventListener("click", () => fecharModal(btn.dataset.close));
 });
 
+async function carregarObjetos() {
+  const { data, error } = await supabaseClient
+    .from("objetos")
+    .select("*")
+    .order("criado_em", { ascending: false });
 
-// ==================================
-// LIMPAR MENSAGEM AO DIGITAR
-// ==================================
+  if (error) {
+    console.error("Erro ao buscar objetos:", error);
+    listaObjetos.innerHTML = `<p class="loading-text">Erro ao conectar com o banco de dados.</p>`;
+    return;
+  }
 
-email.addEventListener("input", function () {
+  todosObjetos = data || [];
+  renderizarObjetos();
+}
 
-    mensagem.textContent = "";
+function formatarData(dataISO) {
+  if (!dataISO) return "";
+  const [ano, mes, dia] = dataISO.split("-");
+  return `${dia}/${mes}/${ano}`;
+}
 
+function renderizarObjetos() {
+  const termo = campoBusca.value.toLowerCase().trim();
+  const categoria = filtroCategoria.value;
+
+  const filtrados = todosObjetos.filter((item) => {
+    const bateNome =
+      item.nome.toLowerCase().includes(termo) ||
+      item.descricao.toLowerCase().includes(termo) ||
+      item.local_encontrado.toLowerCase().includes(termo);
+    const bateCategoria = categoria === "todas" || item.categoria === categoria;
+    return bateNome && bateCategoria;
+  });
+
+  if (filtrados.length === 0) {
+    listaObjetos.innerHTML = `<p class="loading-text">Nenhum objeto encontrado com esses filtros.</p>`;
+    return;
+  }
+
+  listaObjetos.innerHTML = filtrados
+    .map(
+      (item) => `
+      <article class="item-card">
+        <div class="item-image">
+          ${
+            item.foto
+              ? `<img src="${item.foto}" alt="${item.nome}" onerror="this.parentElement.innerHTML='📦'">`
+              : "📦"
+          }
+        </div>
+        <div class="item-body">
+          <div class="item-badges">
+            <span class="badge-status">Encontrado</span>
+            <span class="badge-category">${item.categoria}</span>
+          </div>
+          <h3>${item.nome}</h3>
+          <p class="item-desc">${item.descricao}</p>
+          <div class="item-meta">
+            <span>📍 <strong>Local:</strong> ${item.local_encontrado}</span>
+            <span>📅 <strong>Data:</strong> ${formatarData(item.data_encontrado)}</span>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="btn-primary" onclick="prepararReivindicacao(${item.id}, '${item.nome.replace(/'/g, "\\'")}')">
+              É meu! Solicitar
+            </button>
+            ${
+              modoAdminAtivo
+                ? `<button type="button" class="btn-danger" onclick="removerObjeto(${item.id})">Excluir</button>`
+                : ""
+            }
+          </div>
+        </div>
+      </article>
+    `
+    )
+    .join("");
+}
+
+campoBusca.addEventListener("input", renderizarObjetos);
+filtroCategoria.addEventListener("change", renderizarObjetos);
+
+document.getElementById("btnAbrirCadastro").addEventListener("click", () => {
+  document.getElementById("dataObjeto").valueAsDate = new Date();
+  abrirModal("modalCadastro");
 });
 
-senha.addEventListener("input", function () {
+document.getElementById("formCadastroObjeto").addEventListener("submit", async (e) => {
+  e.preventDefault();
 
-    mensagem.textContent = "";
+  const novoObjeto = {
+    nome: document.getElementById("nomeObjeto").value.trim(),
+    categoria: document.getElementById("categoriaObjeto").value,
+    local_encontrado: document.getElementById("localObjeto").value.trim(),
+    data_encontrado: document.getElementById("dataObjeto").value,
+    descricao: document.getElementById("descricaoObjeto").value.trim(),
+    foto: document.getElementById("fotoObjeto").value.trim() || null,
+  };
 
+  const { error } = await supabaseClient.from("objetos").insert([novoObjeto]);
+
+  if (error) {
+    console.error(error);
+    exibirMensagem("Erro ao salvar o objeto no banco de dados.", "erro");
+    return;
+  }
+
+  e.target.reset();
+  fecharModal("modalCadastro");
+  exibirMensagem("Objeto cadastrado com sucesso!", "sucesso");
+  carregarObjetos();
 });
+
+window.prepararReivindicacao = function (id, nome) {
+  document.getElementById("objetoIdReivindicar").value = id;
+  document.getElementById("tituloItemReivindicado").textContent = `Objeto selecionado: ${nome}`;
+  abrirModal("modalReivindicar");
+};
+
+document.getElementById("formReivindicar").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const novaSolicitacao = {
+    objeto_id: Number(document.getElementById("objetoIdReivindicar").value),
+    nome_solicitante: document.getElementById("nomeSolicitante").value.trim(),
+    contato: document.getElementById("contatoSolicitante").value.trim(),
+    justificativa: document.getElementById("justificativaSolicitante").value.trim(),
+  };
+
+  const { error } = await supabaseClient.from("solicitacoes").insert([novaSolicitacao]);
+
+  if (error) {
+    console.error(error);
+    exibirMensagem("Erro ao enviar solicitação.", "erro");
+    return;
+  }
+
+  e.target.reset();
+  fecharModal("modalReivindicar");
+  exibirMensagem("Solicitação enviada! Procure a secretaria/coordenação para retirar.", "sucesso");
+});
+
+document.getElementById("btnModoAdmin").addEventListener("click", () => {
+  if (modoAdminAtivo) {
+    exibirMensagem("O modo administrador já está ativo.", "sucesso");
+    return;
+  }
+  abrirModal("modalAdmin");
+});
+
+document.getElementById("formLoginAdmin").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const senhaDigitada = document.getElementById("senhaAdmin").value;
+
+  if (senhaDigitada === SENHA_ADMIN) {
+    modoAdminAtivo = true;
+    bannerAdmin.classList.remove("hidden");
+    e.target.reset();
+    fecharModal("modalAdmin");
+    renderizarObjetos();
+    exibirMensagem("Modo Administrador ativado!", "sucesso");
+  } else {
+    alert("Senha incorreta!");
+  }
+});
+
+document.getElementById("btnSairAdmin").addEventListener("click", () => {
+  modoAdminAtivo = false;
+  bannerAdmin.classList.add("hidden");
+  renderizarObjetos();
+});
+
+window.removerObjeto = async function (id) {
+  if (!modoAdminAtivo) return;
+  if (!confirm("Tem certeza que deseja excluir este item definitivamente?")) return;
+
+  const { error } = await supabaseClient.from("objetos").delete().eq("id", id);
+
+  if (error) {
+    console.error(error);
+    exibirMensagem("Erro ao excluir o objeto.", "erro");
+    return;
+  }
+
+  exibirMensagem("Objeto removido com sucesso!", "sucesso");
+  carregarObjetos();
+};
+
+carregarObjetos();

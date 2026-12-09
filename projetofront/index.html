@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Achados e Perdidos | Sistema Escolar</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <span class="logo-icon">🔍</span>
+        <div>
+          <h1>Achados e Perdidos</h1>
+          <p>Sistema de localização de objetos escolares</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button type="button" id="btnAbrirCadastro" class="btn-primary">
+          + Cadastrar Objeto
+        </button>
+        <button type="button" id="btnModoAdmin" class="btn-outline">
+          🔒 Modo Admin
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <section class="search-section">
+      <div class="search-box">
+        <input
+          type="text"
+          id="campoBusca"
+          placeholder="Pesquisar objeto perdido (ex: garrafa, mochila, chave, estojo...)"
+        >
+      </div>
+
+      <div class="filter-box">
+        <select id="filtroCategoria">
+          <option value="todas">Todas as categorias</option>
+          <option value="Mochilas e Estojos">Mochilas e Estojos</option>
+          <option value="Materiais Escolares">Materiais Escolares</option>
+          <option value="Eletrônicos">Eletrônicos</option>
+          <option value="Roupas e Acessórios">Roupas e Acessórios</option>
+          <option value="Garrafas e Lancheiras">Garrafas e Lancheiras</option>
+          <option value="Documentos e Chaves">Documentos e Chaves</option>
+          <option value="Outros">Outros</option>
+        </select>
+      </div>
+    </section>
+
+    <div id="bannerAdmin" class="admin-banner hidden">
+      <span>🔓 <strong>Modo Administrador ativo:</strong> você pode excluir itens da lista.</span>
+      <button type="button" id="btnSairAdmin" class="btn-small">Sair do modo admin</button>
+    </div>
+
+    <p id="mensagemGeral" class="mensagem" aria-live="polite"></p>
+
+    <section id="listaObjetos" class="cards-grid">
+      <p class="loading-text">Carregando objetos cadastrados...</p>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Achados e Perdidos © 2026</p>
+    <p>Projeto Técnico em Desenvolvimento de Sistemas</p>
+  </footer>
+
+  <div id="modalCadastro" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Cadastrar Objeto Encontrado</h2>
+        <button type="button" class="btn-close" data-close="modalCadastro">&times;</button>
+      </div>
+
+      <form id="formCadastroObjeto">
+        <div class="input-group">
+          <label for="nomeObjeto">Nome do objeto *</label>
+          <input type="text" id="nomeObjeto" placeholder="Ex: Garrafa térmica azul" required>
+        </div>
+
+        <div class="input-group">
+          <label for="categoriaObjeto">Categoria *</label>
+          <select id="categoriaObjeto" required>
+            <option value="Mochilas e Estojos">Mochilas e Estojos</option>
+            <option value="Materiais Escolares">Materiais Escolares</option>
+            <option value="Eletrônicos">Eletrônicos</option>
+            <option value="Roupas e Acessórios">Roupas e Acessórios</option>
+            <option value="Garrafas e Lancheiras">Garrafas e Lancheiras</option>
+            <option value="Documentos e Chaves">Documentos e Chaves</option>
+            <option value="Outros">Outros</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="localObjeto">Onde foi encontrado? *</label>
+          <input type="text" id="localObjeto" placeholder="Ex: Pátio, Sala 12, Quadra..." required>
+        </div>
+
+        <div class="input-group">
+          <label for="dataObjeto">Data em que foi encontrado *</label>
+          <input type="date" id="dataObjeto" required>
+        </div>
+
+        <div class="input-group">
+          <label for="descricaoObjeto">Descrição *</label>
+          <textarea id="descricaoObjeto" rows="3" placeholder="Cor, marca ou detalhes que ajudem a identificar" required></textarea>
+        </div>
+
+        <div class="input-group">
+          <label for="fotoObjeto">Link da foto (opcional)</label>
+          <input type="url" id="fotoObjeto" placeholder="https://exemplo.com/imagem.jpg">
+        </div>
+
+        <button type="submit" class="btn-primary btn-full">Salvar Objeto</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalReivindicar" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Solicitar Recuperação</h2>
+        <button type="button" class="btn-close" data-close="modalReivindicar">&times;</button>
+      </div>
+
+      <p id="tituloItemReivindicado" class="modal-subtitle"></p>
+
+      <form id="formReivindicar">
+        <input type="hidden" id="objetoIdReivindicar">
+
+        <div class="input-group">
+          <label for="nomeSolicitante">Seu nome completo *</label>
+          <input type="text" id="nomeSolicitante" placeholder="Digite seu nome" required>
+        </div>
+
+        <div class="input-group">
+          <label for="contatoSolicitante">Turma ou telefone/WhatsApp *</label>
+          <input type="text" id="contatoSolicitante" placeholder="Ex: 2º Ano B - (41) 99999-9999" required>
+        </div>
+
+        <div class="input-group">
+          <label for="justificativaSolicitante">Como você prova que é seu? *</label>
+          <textarea id="justificativaSolicitante" rows="3" placeholder="Descreva algum detalhe interno, adesivo, conteúdo ou onde perdeu" required></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary btn-full">Enviar Solicitação</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modalAdmin" class="modal hidden">
+    <div class="modal-card modal-small">
+      <div class="modal-header">
+        <h2>Acesso Administrador</h2>
+        <button type="button" class="btn-close" data-close="modalAdmin">&times;</button>
+      </div>
+      <p class="modal-subtitle">Digite a senha da administração para habilitar a exclusão de itens.</p>
+
+      <form id="formLoginAdmin">
+        <div class="input-group">
+          <label for="senhaAdmin">Senha</label>
+          <input type="password" id="senhaAdmin" placeholder="Digite a senha de admin" required>
+        </div>
+        <button type="submit" class="btn-primary btn-full">Desbloquear Remoção</button>
+      </form>
+    </div>
+  </div>
+
+</body>
+</html>
