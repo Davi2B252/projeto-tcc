@@ -35,6 +35,30 @@ document.querySelectorAll(".btn-close").forEach((btn) => {
   btn.addEventListener("click", () => fecharModal(btn.dataset.close));
 });
 
+function converterImagemParaBase64(arquivo) {
+  return new Promise((resolve, reject) => {
+    const leitor = new FileReader();
+    leitor.onload = (evento) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const maxLargura = 600;
+        const escala = img.width > maxLargura ? maxLargura / img.width : 1;
+        canvas.width = img.width * escala;
+        canvas.height = img.height * escala;
+
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.7));
+      };
+      img.onerror = reject;
+      img.src = evento.target.result;
+    };
+    leitor.onerror = reject;
+    leitor.readAsDataURL(arquivo);
+  });
+}
+
 async function carregarObjetos() {
   const { data, error } = await supabaseClient
     .from("objetos")
@@ -43,7 +67,7 @@ async function carregarObjetos() {
 
   if (error) {
     console.error("Erro ao buscar objetos:", error);
-    listaObjetos.innerHTML = `<p class="loading-text">Erro ao conectar com o banco de dados.</p>`;
+    listaObjetos.innerHTML = `<p class="loading-text">Erro ao conectar com o banco: ${error.message}</p>`;
     return;
   }
 
@@ -125,20 +149,32 @@ document.getElementById("btnAbrirCadastro").addEventListener("click", () => {
 document.getElementById("formCadastroObjeto").addEventListener("submit", async (e) => {
   e.preventDefault();
 
+  const inputFoto = document.getElementById("fotoObjeto");
+  let fotoBase64 = null;
+
+  if (inputFoto.files && inputFoto.files[0]) {
+    try {
+      fotoBase64 = await converterImagemParaBase64(inputFoto.files[0]);
+    } catch (erroImg) {
+      exibirMensagem("Não foi possível processar a imagem selecionada.", "erro");
+      return;
+    }
+  }
+
   const novoObjeto = {
     nome: document.getElementById("nomeObjeto").value.trim(),
     categoria: document.getElementById("categoriaObjeto").value,
     local_encontrado: document.getElementById("localObjeto").value.trim(),
     data_encontrado: document.getElementById("dataObjeto").value,
     descricao: document.getElementById("descricaoObjeto").value.trim(),
-    foto: document.getElementById("fotoObjeto").value.trim() || null,
+    foto: fotoBase64,
   };
 
   const { error } = await supabaseClient.from("objetos").insert([novoObjeto]);
 
   if (error) {
     console.error(error);
-    exibirMensagem("Erro ao salvar o objeto no banco de dados.", "erro");
+    exibirMensagem(`Erro ao salvar: ${error.message}`, "erro");
     return;
   }
 
@@ -168,7 +204,7 @@ document.getElementById("formReivindicar").addEventListener("submit", async (e) 
 
   if (error) {
     console.error(error);
-    exibirMensagem("Erro ao enviar solicitação.", "erro");
+    exibirMensagem(`Erro ao enviar solicitação: ${error.message}`, "erro");
     return;
   }
 
@@ -215,7 +251,7 @@ window.removerObjeto = async function (id) {
 
   if (error) {
     console.error(error);
-    exibirMensagem("Erro ao excluir o objeto.", "erro");
+    exibirMensagem(`Erro ao excluir: ${error.message}`, "erro");
     return;
   }
 
